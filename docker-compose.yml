@@ -1,0 +1,53 @@
+# version: '3.8'
+
+# services:
+#   postgres:
+#     image: postgis/postgis:15-3.3  # PostGIS baked in — saves setup friction
+#     container_name: skillswap_db
+#     environment:
+#       POSTGRES_DB: skillswap
+#       POSTGRES_USER: skillswap
+#       POSTGRES_PASSWORD: devpassword  # Local dev only — don't use this in prod
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - skillswap_db_data:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U skillswap -d skillswap"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5
+
+# volumes:
+#   skillswap_db_data:
+#     # Named volume so data persists between `docker-compose down` runs.
+#     # Use `docker-compose down -v` if you want a clean slate.
+
+# docker-compose.yml — local development only
+#
+# DO NOT use this configuration in production.
+# For production, use a managed Postgres service (Railway, Render, Supabase, etc.)
+# and set all credentials via environment variables.
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: skillswap_db
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-skillswap}
+      POSTGRES_USER:     ${DB_USER:-skillswap}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-devpassword}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - skillswap_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-skillswap} -d ${DB_NAME:-skillswap}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  skillswap_db_data:
+    # Named volume — data persists between restarts.
+    # Run `docker-compose down -v` for a clean slate.
